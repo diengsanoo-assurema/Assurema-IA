@@ -11,13 +11,18 @@ Variables d'environnement :
 """
 
 import os
+from pathlib import Path
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from assurema_ia import AgentAPI, InMemoryStore, SQLiteStore
+
+STATIC_DIR = Path(__file__).parent / "static" / "dashboard"
 
 STORE_BACKEND = os.getenv("ASSUREMA_STORE", "memory").lower()
 DB_PATH = os.getenv("ASSUREMA_DB_PATH", "assurema_ia.db")
@@ -43,6 +48,14 @@ app.add_middleware(
 )
 
 agent_api = AgentAPI(store=_build_store())
+
+if STATIC_DIR.is_dir():
+    app.mount("/dashboard", StaticFiles(directory=str(STATIC_DIR), html=True), name="dashboard")
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse(url="/dashboard/")
 
 
 def require_api_key(x_api_key: Optional[str] = Header(default=None)):

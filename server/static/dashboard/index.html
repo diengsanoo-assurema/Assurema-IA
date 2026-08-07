@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assurema-IA — Tableau de bord</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='19' font-weight='700' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">A</span>
+      <div>
+        <div class="brand-name">Assurema-IA</div>
+        <div class="brand-sub">Plateforme d'agents vente &amp; support</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="health-badge" class="badge badge-muted">vérification…</span>
+      <button id="theme-toggle" class="icon-btn" title="Changer de thème" aria-label="Changer de thème">◐</button>
+      <button id="settings-btn" class="icon-btn" title="Réglages" aria-label="Réglages">⚙</button>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <section class="stat-row" aria-label="Indicateurs clés">
+      <div class="stat-tile">
+        <div class="stat-label">Messages traités</div>
+        <div class="stat-value" id="stat-messages">—</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Temps de réponse moyen</div>
+        <div class="stat-value" id="stat-latency">—</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Conversations actives</div>
+        <div class="stat-value" id="stat-conversations">—</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Leads créés</div>
+        <div class="stat-value" id="stat-leads">—</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Tickets créés</div>
+        <div class="stat-value" id="stat-tickets">—</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <figure class="card">
+        <figcaption class="card-title">Répartition des leads par statut</figcaption>
+        <div id="leads-bars" class="bar-chart" role="img" aria-label="Répartition des leads par statut"></div>
+      </figure>
+      <figure class="card">
+        <figcaption class="card-title">Répartition des tickets par statut</figcaption>
+        <div id="tickets-bars" class="bar-chart" role="img" aria-label="Répartition des tickets par statut"></div>
+      </figure>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Leads</h2>
+        <button class="btn-ghost" data-refresh="leads">Actualiser</button>
+      </div>
+      <div id="leads-banner" class="inline-banner hidden"></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Email</th><th>Téléphone</th><th>Budget</th><th>Autorité</th>
+              <th>Besoin</th><th>Délai</th><th>Score</th><th>Statut</th><th>Créé le</th>
+            </tr>
+          </thead>
+          <tbody id="leads-body">
+            <tr><td colspan="9" class="empty-row">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Tickets</h2>
+        <button class="btn-ghost" data-refresh="tickets">Actualiser</button>
+      </div>
+      <div id="tickets-banner" class="inline-banner hidden"></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Utilisateur</th><th>Sujet</th><th>Catégorie</th><th>Priorité</th>
+              <th>Statut</th><th>Créé le</th><th>Résolu le</th>
+            </tr>
+          </thead>
+          <tbody id="tickets-body">
+            <tr><td colspan="7" class="empty-row">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Base de connaissances</h2>
+          <button class="btn-ghost" data-refresh="knowledge">Actualiser</button>
+        </div>
+        <ul id="knowledge-list" class="kb-list">
+          <li class="empty-row">Chargement…</li>
+        </ul>
+        <form id="knowledge-form" class="kb-form">
+          <input type="text" id="kb-title" placeholder="Titre" required>
+          <textarea id="kb-content" placeholder="Contenu" required rows="2"></textarea>
+          <div class="kb-form-row">
+            <input type="text" id="kb-category" placeholder="Catégorie">
+            <input type="text" id="kb-tags" placeholder="tags séparés par des virgules">
+          </div>
+          <button type="submit" class="btn-primary">Ajouter l'article</button>
+        </form>
+        <div id="kb-banner" class="inline-banner hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Tester un agent</h2>
+        <div class="chat-controls">
+          <input type="text" id="chat-user-id" placeholder="Identifiant utilisateur" value="dashboard-test">
+          <select id="chat-channel">
+            <option value="web">web</option>
+            <option value="whatsapp">whatsapp</option>
+            <option value="messenger">messenger</option>
+            <option value="email">email</option>
+            <option value="phone">phone</option>
+          </select>
+          <button id="chat-reset" class="btn-ghost" title="Nouvel identifiant">Nouvelle session</button>
+        </div>
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form">
+          <input type="text" id="chat-input" placeholder="Écrire un message…" autocomplete="off" required>
+          <button type="submit" class="btn-primary">Envoyer</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<dialog id="settings-dialog" class="settings-dialog">
+  <form method="dialog" class="settings-form">
+    <h2 class="card-title">Réglages</h2>
+    <label class="settings-field">
+      <span>URL de l'API</span>
+      <input type="text" id="settings-base-url" placeholder="http://localhost:8000">
+    </label>
+    <label class="settings-field">
+      <span>Clé API (X-API-Key, routes d'administration)</span>
+      <input type="password" id="settings-api-key" placeholder="optionnel">
+    </label>
+    <div class="settings-actions">
+      <button type="submit" class="btn-primary">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

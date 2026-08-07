@@ -22,8 +22,9 @@ assurema_ia/
 
 server/
   main.py               API FastAPI (REST + WebSocket) qui expose la plateforme
+  static/dashboard/     Tableau de bord (HTML/CSS/JS statique, aucun build)
 
-tests/                  Suite pytest (NLP, base de connaissances, agents, store, API)
+tests/                  Suite pytest (NLP, base de connaissances, agents, store, API, dashboard)
 demo.py                 Démonstration en ligne de commande
 ```
 
@@ -65,11 +66,19 @@ pip install -r requirements.txt
 python demo.py
 ```
 
-## Lancer la plateforme (API web)
+## Lancer la plateforme (API web + tableau de bord)
 
 ```bash
 uvicorn server.main:app --reload
 ```
+
+Puis ouvrir <http://localhost:8000/> (redirige vers `/dashboard/`) : indicateurs
+clés, répartition des leads/tickets par statut, tables leads/tickets, gestion
+de la base de connaissances et un testeur d'agent en direct (WebSocket avec
+repli REST). Le tableau de bord est une page statique (`server/static/dashboard/`)
+servie par FastAPI — aucune étape de build, aucune dépendance front. L'URL de
+l'API et la clé API (pour les routes d'administration) se configurent depuis
+le bouton ⚙ Réglages, stockées dans le `localStorage` du navigateur.
 
 Variables d'environnement :
 
